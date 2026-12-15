@@ -1,0 +1,131 @@
+{
+  "grup_no": 10,
+  "uyeler": [
+    {
+      "ad_soyad": "Arda Mutluşahinoğlu",
+      "ogrenci_no": ""
+    },
+    {
+      "ad_soyad": "Elif Yaren Talaz",
+      "ogrenci_no": ""
+    },
+    {
+      "ad_soyad": "Kübra Kurban",
+      "ogrenci_no": ""
+    }
+  ],
+  "veri_hazirlik": {
+    "cikarilan_sutunlar": [
+      "id",
+      "seri_no",
+      "sicaklik_f",
+      "kalibrasyon_kodu",
+      "teknisyen_cagrildi"
+    ],
+    "cikarma_gerekcesi": "id ve seri_no kimlik numarası, anlamı yok. sicaklik_f ile sicaklik_c aynı ölçüm (F=1.8C+32), eksik C değerlerini F'den hesaplayıp F'yi çıkardık. kalibrasyon_kodu ile arıza arasında ilişki yok (kodlar arası fark şans seviyesinde). teknisyen_cagrildi veri sızıntısı: teknisyen arıza olduğu için çağrılıyor, tahmin anında bu bilgi olmaz.",
+    "eksik_deger_yontemi": "Eksik sicaklik_c değerleri sicaklik_f'ten hesaplandı. Diğerleri pipeline içinde medyan ile dolduruldu (medyan sadece eğitim fold'undan öğreniliyor). Eksik satırlarda arıza oranı genel orana yakın, eksiklik rastgele görünüyor.",
+    "aykiri_deger_yontemi": "-999 (sensör hata kodu) ve %100 üstü nem değerleri NaN yapılıp medyanla dolduruldu. ~200 bar basınçlar gerçek bir makine tipi olduğu için silinmedi.",
+    "olcekleme": "LogReg, kNN ve SVM için pipeline içinde StandardScaler. Ağaç modellerinde gerek yok.",
+    "kategorik_kodlama": "vardiya one-hot. Kümelemeden gelen makine tipi de one-hot (tip_0..tip_3)."
+  },
+  "siniflandirma": {
+    "dogrulama_yontemi": "Stratified 5-fold CV, 3 farklı karıştırmayla tekrarlandı. Hiperparametreler GridSearchCV (scoring=f1) ile seçildi. Karar eşiği ortalama CV F1'i en yüksek yapan değer.",
+    "dengesizlik_yontemi": "class_weight=balanced ve karar eşiği ayarı (eşik=0.59). Model seçimi accuracy yerine arıza F1'e göre yapıldı.",
+    "denenen_modeller": [
+      {
+        "model": "Lojistik Regresyon",
+        "hiperparametreler": {
+          "C": 10,
+          "esik": 0.76
+        },
+        "dogrulama_f1": 0.7025
+      },
+      {
+        "model": "kNN",
+        "hiperparametreler": {
+          "n_neighbors": 5,
+          "weights": "distance",
+          "esik": 0.24
+        },
+        "dogrulama_f1": 0.6007
+      },
+      {
+        "model": "Naive Bayes",
+        "hiperparametreler": {
+          "esik": 0.58
+        },
+        "dogrulama_f1": 0.6539
+      },
+      {
+        "model": "SVM (RBF)",
+        "hiperparametreler": {
+          "C": 3,
+          "esik": 0.32
+        },
+        "dogrulama_f1": 0.7042
+      },
+      {
+        "model": "Random Forest",
+        "hiperparametreler": {
+          "max_features": 0.5,
+          "min_samples_leaf": 3,
+          "esik": 0.54
+        },
+        "dogrulama_f1": 0.8059
+      },
+      {
+        "model": "HistGradientBoosting",
+        "hiperparametreler": {
+          "learning_rate": 0.03,
+          "max_depth": null,
+          "esik": 0.63
+        },
+        "dogrulama_f1": 0.8258
+      },
+      {
+        "model": "Topluluk (HGB + RF, soft voting)",
+        "hiperparametreler": {
+          "voting": "soft",
+          "esik": 0.59
+        },
+        "dogrulama_f1": 0.828
+      }
+    ],
+    "secilen_model": "Topluluk (HGB + RF, soft voting)",
+    "en_onemli_3_ozellik": [
+      "titresim_mm_s_sapma",
+      "son_bakim_gun",
+      "risk_skoru"
+    ]
+  },
+  "kumeleme": {
+    "yontem": "Gaussian Mixture Model (KMeans ile karşılaştırıldı, ARI ~0.97)",
+    "kume_sayisi": 4,
+    "k_secim_yontemi": "GMM BIC k=4'te minimum, elbow grafiği k=4'ten sonra düzleşiyor. Silhouette k=3'ü biraz tercih ediyor ama k=3'te 2 bar ve 6 bar'lık makineler birleşiyor. Senaryodaki 4 makine tipiyle de uyumlu.",
+    "kullanilan_sutunlar": [
+      "sicaklik_c",
+      "titresim_mm_s",
+      "basinc_bar",
+      "akim_a",
+      "gurultu_db"
+    ],
+    "olcekleme": "StandardScaler. devir_rpm ve nem_yuzde diğer sensörlerle ilişkisiz ve tipleri ayırmadığı için kullanılmadı."
+  },
+  "pca": {
+    "bilesen_sayisi": 4,
+    "aciklanan_varyans_orani": 0.9517,
+    "yorum": "Standartlaştırılmış 7 sensörde PC1 varyansın %56.7'sini açıklıyor. Sıcaklık, titreşim, basınç, akım ve gürültü PC1'e aynı yönde yükleniyor, PC1 makinenin yük seviyesi gibi ve kümeleri ayıran eksen bu. PC2 ve PC3 neredeyse sadece devir ve nem, diğer sensörlerle ilişkisizler. %90 varyans için 4 bileşen gerekiyor."
+  },
+  "gerekceler": {
+    "secilen_model_neden": "Topluluk (HGB + RF, soft voting) en yüksek CV F1'i verdi (0.828). Arıza eşikli ve etkileşimli oluşuyor (uzun süre bakımsız ve tipine göre ısınmış makine gibi), ağaç modelleri bunu doğrusal modellerden iyi yakalıyor. HGB ve RF'nin ortalaması tek modelden daha kararlı. Eşik seçimi de dahil edilerek nested CV ile ölçülen F1 0.816. Eğitim F1'i ~1.0 olsa da daha sığ bir model görmediği veride daha kötü sonuç verdi, train ve test aynı dağılımdan geliyor.",
+    "fark_edilen_veri_sorunlari": "-999 sensör hata kodları (sıcaklık, titreşim, akım), %100 üstü nem, sensörlerde ~%5 eksik değer, sıcaklık C/F tekrarı, teknisyen_cagrildi sızıntısı (korelasyon 0.89), anlamsız sütunlar (id, seri_no, kalibrasyon_kodu), dengesiz sınıf (%12.7 arıza).",
+    "kumeleme_ve_siniflandirma_iliskisi": "Kümelemede bulunan makine tipini train ve test satırlarına atadık. Tiplerde arıza oranı aynı ama normal sensör değerleri farklı, bu yüzden her ölçümün kendi tipinin medyanından sapmasını özellik olarak ekledik. Bu özellikler çıkarılınca CV F1 düşüyor: seçilen modelde 0.828 -> 0.7933, lojistik regresyonda 0.7025 -> 0.473 (denenen modellerin hepsinde düşüş var). En önemli 3 özellikten 2 tanesi kümelemeden geliyor."
+  },
+  "yapay_zeka_kullanimi": {
+    "kullanildi": true,
+    "araclar": [
+      "Claude (Anthropic)"
+    ],
+    "ne_icin": "Kod yazma, hata ayıklama ve veri analizi fikirleri için kullanıldı. Kararlar ve sonuçlar grup olarak incelenip tartışıldı."
+  }
+}
