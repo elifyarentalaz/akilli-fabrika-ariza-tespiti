@@ -44,9 +44,12 @@ Ayrıntılar ve gerekçeler `notebook.ipynb` içinde.
 
 ## Çalıştırma
 
+Python 3.12 veya üstü gerekir; `requirements.txt` içindeki sürümler daha eski Python'larda kurulmaz.
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate
+python3 --version          # 3.12+ olmalı
+python3 -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 jupyter notebook notebook.ipynb
 ```
