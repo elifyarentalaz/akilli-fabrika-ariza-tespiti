@@ -30,7 +30,23 @@ Denenen diğer modeller (F1): Lojistik Regresyon 0,703 · kNN 0,601 · Naive Bay
 - `-999` değerleri sensör hata kodu, %100'ün üstündeki nem değerleri hatalı kayıt kabul edildi; ikisi de medyanla dolduruldu.
 - Kümelemeden bulunan makine tipine göre her sensörün "tipine göre sapması" özellik olarak eklendi. En önemli 3 özellikten ikisi bu özellikler.
 
+### Bu kararların etkisi
+
+| Deneme | Arıza F1 (CV) |
+|---|---|
+| Seçilen model | 0,828 |
+| Kümelemeden gelen özellikler olmadan | 0,793 |
+| `teknisyen_cagrildi` eklenseydi (yalnızca karşılaştırma, HistGradientBoosting ile) | 0,928 |
+
+Son satırdaki artış gerçek değil: bu sütunun tahminlerimizle korelasyonu train'de 0,706 iken test'te -0,021. Yani sütuna güvenen bir model test verisinde büyük ihtimalle kötü sonuç verirdi.
+
 Ayrıntılar ve gerekçeler `notebook.ipynb` içinde.
+
+Teslim dosyalarının tutarlılığı ek paket kurmadan kontrol edilebilir:
+
+```bash
+python3 -m unittest discover tests
+```
 
 ## Dosyalar
 
